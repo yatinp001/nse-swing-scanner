@@ -22,6 +22,15 @@ def bullish_market(date):
 
 
 class PortfolioTests(unittest.TestCase):
+    def test_weekly_comparison_without_saved_portfolios(self):
+        with tempfile.TemporaryDirectory() as folder:
+            path = Path(folder) / "scanner.sqlite3"
+            result = weekly_comparison(path)
+            self.assertIsNone(result["current"])
+            self.assertIsNone(result["previous"])
+            self.assertEqual(result["score_changes"], {})
+            self.assertEqual(result["status"], "INSUFFICIENT HISTORICAL DATA")
+
     def test_weekly_review_counts_only_approved_positions(self):
         with tempfile.TemporaryDirectory() as folder:
             path = Path(folder) / "scanner.sqlite3"

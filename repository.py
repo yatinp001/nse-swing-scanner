@@ -410,12 +410,15 @@ def weekly_comparison(db_path: Path = DEFAULT_DB) -> dict:
     previous = portfolios[1] if len(portfolios) > 1 else None
     current_symbols = {item["symbol"] for item in current["shortlist"]} if current else set()
     previous_symbols = {item["symbol"] for item in previous["shortlist"]} if previous else set()
+    score_changes = ({item["symbol"]: round(item["score"] - next(
+        old["score"] for old in previous["shortlist"] if old["symbol"] == item["symbol"]), 2)
+        for item in current["shortlist"] if item["symbol"] in previous_symbols}
+        if current and previous else {})
     return {"current": current, "previous": previous,
             "repeated": sorted(current_symbols & previous_symbols),
             "new": sorted(current_symbols - previous_symbols),
             "removed": sorted(previous_symbols - current_symbols),
-            "score_changes": {item["symbol"]: round(item["score"] - next(old["score"] for old in previous["shortlist"] if old["symbol"] == item["symbol"]), 2)
-                for item in current["shortlist"] if previous and item["symbol"] in previous_symbols},
+            "score_changes": score_changes,
             "status": "available" if current and previous else "INSUFFICIENT HISTORICAL DATA"}
 
 
