@@ -81,6 +81,17 @@ cd nse-swing-scanner
 
 You can also use **Run fresh scan** in the dashboard after starting the API. A scan depends on the free provider and will not create a current signal if completed candles or sufficient coverage are unavailable.
 
+### Enable automatic scans on Windows
+
+Cloning and starting the app does **not** install an automatic task. After the Python environment, `.env.local` and PostgreSQL are working, register this PC's weekday scan once from the repository root:
+
+```powershell
+powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\register_daily_task.ps1
+Get-ScheduledTask -TaskName 'NSE Weekly Bullish Scanner'
+```
+
+The task uses `run_daily.ps1` and runs at **5:00 PM in the PC's local time zone**, Monday–Friday. Set the PC to India Standard Time if you want 5:00 PM IST. The PC must be awake, online, and able to reach its PostgreSQL database; FastAPI and Vite do not need to be open. The script writes `output/last_run.log` and retries when the completed benchmark candle has not arrived. It cannot invent a missing trading session or an old scan. If task registration is denied, open PowerShell as Administrator and run the command again. On Linux/macOS, configure your own local scheduler to run `screener.py` after the NSE close.
+
 ### SQL-only schema option
 
 If you prefer to create the schema with `psql`, use this **instead of** `migrate_to_postgres.py --create-only` on a fresh empty database:
